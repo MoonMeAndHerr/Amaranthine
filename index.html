@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A Special Question</title>
+    <title>Amaranthine by Jay ft. Harper</title>
     <style>
         body {
             display: flex;
@@ -13,22 +13,37 @@
             height: 100vh;
             margin: 0;
             font-family: 'Arial', sans-serif;
-            background-color: #ffeef8; /* Soft pink background */
+            background-color: #ffeef8;
+            overflow: hidden;
+            position: relative;
         }
 
+        /* Container stays on top */
         .container {
             text-align: center;
+            position: relative;
+            z-index: 10; 
+            pointer-events: none; /* Allows clicks to pass through container if needed */
+        }
+
+        /* Buttons need pointer events enabled to be clickable */
+        .buttons, button, h1 {
+            pointer-events: auto;
         }
 
         img {
             width: 300px;
+            height: 300px;
+            object-fit: cover;
             border-radius: 15px;
             margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
         h1 {
             color: #d63384;
             margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
         }
 
         .buttons {
@@ -44,27 +59,52 @@
             cursor: pointer;
             border: none;
             border-radius: 10px;
-            transition: all 0.2s ease-in-out;
+            transition: transform 0.2s ease-in-out;
         }
 
         #yesBtn {
             background-color: #ff4d6d;
             color: white;
+            z-index: 20; /* Keep Yes on very top */
         }
 
         #noBtn {
             background-color: #adb5bd;
             color: white;
+            z-index: 5;
+        }
+
+        /* Floating Hearts Layer */
+        .heart {
+            position: absolute;
+            color: #ffb3c1; /* Lighter pink for a subtle background effect */
+            user-select: none;
+            pointer-events: none;
+            z-index: -1; /* Behind everything */
+            animation: scatter 5s linear infinite;
+        }
+
+        @keyframes scatter {
+            0% {
+                transform: translate(0, 0) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            100% {
+                /* Random-ish movement upward and sideways */
+                transform: translate(var(--move-x), var(--move-y)) scale(1.5) rotate(360deg);
+                opacity: 0;
+            }
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <img src="https://placekitten.com/300/300" alt="Cute Cat" id="catImg">
-        
-        <h1>May I Be Your Lover Forever?</h1>
-
+        <img src="cat1.jpg" alt="Cute Cat" id="catImg">
+        <h1 id="questionText">May I Be Your Lover Forever?</h1>
         <div class="buttons">
             <button id="yesBtn">Yes</button>
             <button id="noBtn">No</button>
@@ -74,29 +114,69 @@
     <script>
         const yesBtn = document.getElementById('yesBtn');
         const noBtn = document.getElementById('noBtn');
-        
-        // Variables to track scale
+        const questionText = document.getElementById('questionText');
+        const catImg = document.getElementById('catImg');
+
+        const content = [
+            { text: "May I Be Your Lover Forever?", img: "cat1.jpg" },
+            { text: "Are you sure, my dear?", img: "cat2.jpg" },
+            { text: "Why not? huhu \")", img: "cat3.jpg" },
+            { text: "Please let me be yoursss~", img: "cat4.jpg" },
+            { text: "One Chance Onlyy, Lemme Jaga Awak", img: "cat5.jpg" }
+        ];
+
+        let currentIndex = 0;
         let yesScale = 1;
         let noScale = 1;
 
-        // Function for when "No" is clicked
-        noBtn.addEventListener('click', () => {
-            // Increase Yes button size
-            yesScale += 0.4;
-            yesBtn.style.transform = `scale(${yesScale})`;
+        // Enhanced Scattering Heart Function
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            
+            // Random start positions anywhere on the screen
+            const startX = Math.random() * 100;
+            const startY = Math.random() * 100;
+            
+            // Random movement distances
+            const moveX = (Math.random() - 0.5) * 200; // Move left or right
+            const moveY = - (Math.random() * 200 + 100); // Always move upwards
+            
+            heart.style.left = startX + 'vw';
+            heart.style.top = startY + 'vh';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            
+            // Passing variables to CSS
+            heart.style.setProperty('--move-x', moveX + 'px');
+            heart.style.setProperty('--move-y', moveY + 'px');
+            
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            
+            document.body.appendChild(heart);
 
-            // Decrease No button size
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+
+        // Spawn hearts frequently
+        setInterval(createHeart, 150);
+
+        noBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % content.length;
+            questionText.innerText = content[currentIndex].text;
+            catImg.src = content[currentIndex].img;
+
+            yesScale += 0.5;
             noScale -= 0.1;
-            // Prevent the No button from disappearing completely or becoming inverted
-            if (noScale < 0.2) {
-                noScale = 0.2;
-            }
+            if (noScale < 0.2) noScale = 0.2;
+
+            yesBtn.style.transform = `scale(${yesScale})`;
             noBtn.style.transform = `scale(${noScale})`;
         });
 
-        // Function for when "Yes" is clicked
         yesBtn.addEventListener('click', () => {
-            // Replace 'success.html' with the name of your next page
+            // We create a tiny delay or just redirect; 
+            // The browser usually "remembers" the click for the next page in the same origin.
             window.location.href = 'success.html';
         });
     </script>
